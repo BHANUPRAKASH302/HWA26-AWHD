@@ -1,0 +1,107 @@
+{
+  "name": "cryptobom-saas-frontend",
+  "version": "1.4.0",
+  "description": "RivicQ CryptoBOM SaaS Frontend - DevSecOps Quantum-Ready Interface",
+  "private": true,
+  "homepage": "https://rivicq.github.io/RivicQ_CSPM_EaaS/",
+  "dependencies": {
+    "@emotion/react": "^11.11.1",
+    "@emotion/styled": "^11.11.0",
+    "@monaco-editor/react": "^4.6.0",
+    "@mui/icons-material": "^5.15.0",
+    "@mui/material": "^5.15.0",
+    "@mui/x-charts": "^6.0.0",
+    "@mui/x-data-grid": "^6.18.3",
+    "@supabase/supabase-js": "^2.112.2",
+    "@tanstack/react-query": "^5.90.21",
+    "@tanstack/react-query-devtools": "^5.91.3",
+    "@testing-library/jest-dom": "^5.16.5",
+    "@testing-library/react": "^13.4.0",
+    "@testing-library/user-event": "^14.4.3",
+    "@types/jest": "^29.5.4",
+    "@types/node": "^18.15.11",
+    "@types/react": "^18.2.43",
+    "@types/react-dom": "^18.2.17",
+    "ajv": "^8.18.0",
+    "axios": "^1.6.7",
+    "date-fns": "^2.30.0",
+    "framer-motion": "^10.16.4",
+    "lodash": "^4.17.21",
+    "react": "^18.2.0",
+    "react-beautiful-dnd": "^13.1.1",
+    "react-dom": "^18.2.0",
+    "react-helmet-async": "^1.3.0",
+    "react-router-dom": "^6.15.0",
+    "react-scripts": "5.0.1",
+    "react-toastify": "^9.1.3",
+    "recharts": "^2.8.0",
+    "socket.io-client": "^4.7.4",
+    "typescript": "^4.9.5",
+    "web-vitals": "^2.1.4",
+    "zustand": "^4.4.1"
+  },
+  "devDependencies": {
+    "@types/lodash": "^4.14.199",
+    "@types/react-beautiful-dnd": "^13.1.1",
+    "@typescript-eslint/eslint-plugin": "^6.14.0",
+    "@typescript-eslint/parser": "^6.14.0",
+    "eslint": "^8.55.0",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "eslint-plugin-react-refresh": "^0.4.5",
+    "husky": "^8.0.3",
+    "lint-staged": "^15.2.0",
+    "prettier": "^3.1.0"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "react-scripts test --coverage --watchAll=false --coverageReporters=text",
+    "eject": "react-scripts eject",
+    "lint": "eslint src --ext .ts,.tsx",
+    "lint:fix": "eslint src --ext .ts,.tsx --fix",
+    "format": "prettier --write \"src/**/*.{ts,tsx,json,css,scss}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,json,css,scss}\"",
+    "type-check": "tsc --noEmit",
+    "analyze": "npm run build && npx bundle-analyzer build/static",
+    "test:ci": "CI=true npm test --coverage --watchAll=false --coverageReporters=text --coverageReporters=json",
+    "storybook": "start-storybook -p 6006 -s public",
+    "build-storybook": "build-storybook -s public",
+    "dev": "react-scripts start",
+    "dev:ssr": "webpack serve --config webpack.ssr.config.js",
+    "optimize": "npm run build && npx webpack-bundle-analyzer build/static && npx lighttower --no-lighthouse build/static"
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 2 chrome versions",
+      "last 2 firefox versions",
+      "last 2 safari versions"
+    ]
+  },
+  "eslintConfig": {
+    "extends": [
+      "react-app",
+      "react-app/jest"
+    ]
+  },
+  "prettier": {
+    "semi": false,
+    "trailingComma": "es5",
+    "singleQuote": false,
+    "tabWidth": 2,
+    "useTabs": false
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,css,scss}": [
+      "prettier --write"
+    ]
+  }
+}

@@ -1,9 +1,24 @@
-# HWA26-AWHD
 # RivicQ — Cryptographic Security Posture Management
 
 **RivicQ GmbH** (Berlin) · Community **open source** (Apache License 2.0) and **Enterprise** (commercial)
 
 RivicQ is an Encryption-as-a-Service (EaaS) platform for **CSPM**, **CBOM**, **SBOM**, and DevSecOps. The same cryptographic intelligence engine powers both editions. Editions are **licenses and feature entitlements**, not a second scanner.
+
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![GitHub Pages](https://img.shields.io/github/actions/workflow/status/RivicQ/RivicQ_CSPM_EaaS/pages.yml?label=GitHub%20Pages)](https://github.com/RivicQ/RivicQ_CSPM_EaaS/actions/workflows/pages.yml)
+[![Security](https://img.shields.io/badge/security-responsible%20disclosure-0f62fe.svg)](SECURITY.md)
+
+| Resource | URL |
+|----------|-----|
+| **Live app (GitHub Pages)** | https://rivicq.github.io/RivicQ_CSPM_EaaS/ |
+| **Interactive demo** | https://rivicq.github.io/RivicQ_CSPM_EaaS/demo |
+| **Sign in / register** | https://rivicq.github.io/RivicQ_CSPM_EaaS/login |
+| **Documentation hub** | https://rivicq.github.io/RivicQ_CSPM_EaaS/docs/ |
+| **Company** | https://rivicq.com |
+| **This repository** | https://github.com/RivicQ/RivicQ_CSPM_EaaS |
+| **Legal pack** | [LEGAL.md](LEGAL.md) · [LICENSE](LICENSE) · [NOTICE](NOTICE) · [PRIVACY.md](PRIVACY.md) · [TRADEMARKS.md](TRADEMARKS.md) · [SECURITY.md](SECURITY.md) |
+
+The web UI uses a **clear sky-blue and white** theme (`#0ea5e9` / `#0284c7` on `#ffffff`) with Outfit and JetBrains Mono. Default is light mode.
 
 **IBM, IBM Plex, and Carbon are trademarks of IBM. RivicQ is not an IBM product. Control mappings are not certifications.** Optional IBM Cloud / IBM Quantum connectors are interoperability only and require the customer’s own credentials. See [TRADEMARKS.md](TRADEMARKS.md).
 
@@ -79,6 +94,8 @@ make build-rivicq
 ./bin/rivicq scan . --format json --fail-on BLOCK
 ```
 
+Composite action: [`.github/actions/rivicq-scan`](.github/actions/rivicq-scan). Workflow: [`.github/workflows/rivicq-security.yml`](.github/workflows/rivicq-security.yml).
+
 ### Dataset accuracy
 
 ```bash
@@ -147,6 +164,12 @@ deploy/helm/            OSS and Enterprise charts
 Copyright © 2026 RivicQ GmbH, Berlin.
 
 - **Community source:** Apache License 2.0 — [LICENSE](LICENSE)
+- **Enterprise:** commercial license — contact [rivicq.com](https://rivicq.com)
 - **Attribution / third-party:** [NOTICE](NOTICE)
 - **Trademarks (IBM, IBM Plex, Carbon, IBM Quantum):** [TRADEMARKS.md](TRADEMARKS.md)
+- **Privacy:** [PRIVACY.md](PRIVACY.md)
 - **Warranty:** software is provided as described in Apache-2.0 §7–8 and [LEGAL.md](LEGAL.md). No certification, audit opinion, or legal advice is implied.
+
+**Contact:** https://rivicq.com · security@rivicq.com · commercial inquiries via the company site
+# Signal_Lab_Hackathon
+# RivicQ_Website

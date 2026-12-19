@@ -1,0 +1,66 @@
+/** RivicQ tokens — clear sky blue and white. Independent of IBM Carbon. */
+export const tokens = {
+  colors: {
+    rivicq: {
+      50: '#f0f9ff',
+      100: '#e0f2fe',
+      200: '#bae6fd',
+      300: '#7dd3fc',
+      400: '#38bdf8',
+      500: '#0ea5e9',
+      600: '#0284c7',
+      700: '#0369a1',
+      800: '#075985',
+      900: '#0c4a6e',
+    },
+    gold: {
+      50: '#fffbeb', 100: '#fef3c7', 200: '#fde68a', 300: '#fcd34d',
+      400: '#fbbf24', 500: '#f59e0b', 600: '#d97706', 700: '#b45309',
+      800: '#92400e', 900: '#78350f',
+    },
+    crypto: {
+      critical: '#dc2626',
+      high: '#ea580c',
+      medium: '#ca8a04',
+      low: '#059669',
+      info: '#0ea5e9',
+      quantum: '#0284c7',
+      classic: '#64748b',
+    },
+    brand: {
+      blue: '#0284c7',
+      blueLight: '#38bdf8',
+      blueDark: '#0c4a6e',
+      gulf: '#082f49',
+      gulfDeep: '#0c1929',
+      gold: '#f59e0b',
+      cyan: '#38bdf8',
+    },
+    navy: { 0: '#f7fbff', 1: '#ffffff', 2: '#eef8ff', 3: '#e0f2fe' },
+    surface: { 0: '#f7fbff', 1: '#ffffff', 2: '#eef8ff', 3: '#e0f2fe' },
+    surfaceLight: { 0: '#082f49', 1: '#0c4a6e', 2: '#075985', 3: '#0369a1' },
+    text: { primary: '#0f172a', secondary: '#475569', muted: '#64748b' },
+    textLight: { primary: '#f8fafc', secondary: '#e0f2fe', muted: '#7dd3fc' },
+    border: 'rgba(14,165,233,0.16)',
+    borderLight: 'rgba(186,230,253,0.22)',
+    brandGradient: 'linear-gradient(180deg, #0369a1 0%, #0ea5e9 100%)',
+    brandBlue: '#0284c7',
+    brandGold: '#f59e0b',
+  },
+  spacing: (n: number) => `${n * 8}px`,
+  typography: {
+    fontFamily: '"Outfit", "Helvetica Neue", Arial, sans-serif',
+    mono: '"JetBrains Mono", "SF Mono", ui-monospace, monospace',
+  },
+  borderRadius: { sm: 4, md: 6, lg: 8, xl: 10, full: 9999 },
+  shadows: {
+    glowGreen: 'none',
+    glowRed: 'none',
+    glowPurple: 'none',
+    glowBlue: 'none',
+    glowGold: 'none',
+    panel: '0 1px 2px rgba(15,23,42,0.06)',
+  },
+};
+
+export default tokens;

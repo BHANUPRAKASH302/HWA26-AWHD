@@ -1142,6 +1142,7 @@ func callGoogleVisionWebDetection(ctx context.Context, data []byte, apiKey strin
 				"features": []map[string]interface{}{
 					{"type": "WEB_DETECTION", "maxResults": 15},
 					{"type": "LABEL_DETECTION", "maxResults": 8},
+					{"type": "OBJECT_LOCALIZATION", "maxResults": 8},
 				},
 			},
 		},
@@ -1180,6 +1181,10 @@ func callGoogleVisionWebDetection(ctx context.Context, data []byte, apiKey strin
 				Description string  `json:"description"`
 				Score       float64 `json:"score"`
 			} `json:"labelAnnotations"`
+			LocalizedObjectAnnotations []struct {
+				Name  string  `json:"name"`
+				Score float64 `json:"score"`
+			} `json:"localizedObjectAnnotations"`
 			WebDetection struct {
 				BestGuessLabels []struct {
 					Label string `json:"label"`
@@ -1219,9 +1224,15 @@ func callGoogleVisionWebDetection(ctx context.Context, data []byte, apiKey strin
 		}
 	}
 	for _, l := range parsed.Responses[0].LabelAnnotations {
-		if l.Description != "" && len(labels) < 6 && !seenLabel[strings.ToLower(l.Description)] {
+		if l.Description != "" && len(labels) < 8 && !seenLabel[strings.ToLower(l.Description)] {
 			seenLabel[strings.ToLower(l.Description)] = true
 			labels = append(labels, l.Description)
+		}
+	}
+	for _, o := range parsed.Responses[0].LocalizedObjectAnnotations {
+		if o.Name != "" && len(labels) < 10 && !seenLabel[strings.ToLower(o.Name)] {
+			seenLabel[strings.ToLower(o.Name)] = true
+			labels = append(labels, o.Name)
 		}
 	}
 
@@ -1385,22 +1396,40 @@ func runLayer4VisualForensics(
 }
 
 func callGeminiVisionForensics(ctx context.Context, data []byte, mimeType, apiKey string, logger *logrus.Logger) (Layer4VisualForensics, bool) {
-	prompt := `You are a forensic image analyst auditing whether an image is AI-generated or a real photograph.
-Inspect these 3 mandatory categories:
-1. "Lighting & Shadows": cast shadow alignment, corneal eye catchlights, glass/metal reflections, synthetic diffusion glow.
-2. "Geometry & Perspective": bent straight edges, symmetry of ears/glasses/collars, impossible folds, unnatural bokeh.
-3. "Fine Details": optical camera sensor grain & organic skin pores vs waxy/airbrushed diffusion sheen, hair merging, fingers, teeth, garbled text.
-Return STRICT JSON only:
+	resolvedMime := strings.ToLower(strings.TrimSpace(mimeType))
+	if resolvedMime == "image/jpg" {
+		resolvedMime = "image/jpeg"
+	}
+	if resolvedMime == "" || !strings.HasPrefix(resolvedMime, "image/") {
+		resolvedMime = http.DetectContentType(data)
+		if !strings.HasPrefix(resolvedMime, "image/") {
+			resolvedMime = "image/jpeg"
+		}
+	}
+
+	prompt := `You are a forensic image analyst auditing whether an image is AI-generated or a real photograph/real capture.
+Inspect these 3 mandatory categories carefully:
+1. "Lighting & Shadows": cast shadow alignment, corneal eye catchlights, glass/metal reflections, synthetic diffusion glow vs natural light falloff.
+2. "Geometry & Perspective": bent straight edges, symmetry of ears/glasses/collars, impossible folds, unnatural bokeh, UI/text alignment.
+3. "Fine Details": optical camera sensor grain & organic skin pores vs waxy/airbrushed diffusion sheen, hair merging, fingers, teeth, garbled or hallucinated text.
+
+Scoring guide for visual_ai_likelihood (0-100):
+- 0 to 25: clearly a real photograph, real camera capture, or authentic real-world screenshot/document.
+- 75 to 100: clearly AI-generated (Midjourney, DALL-E, Flux, Imagen, Stable Diffusion, Nano Banana, etc.).
+- Avoid neutral 50 unless genuinely ambiguous.
+
+Return STRICT JSON only (no markdown):
 {"visual_ai_likelihood": <number 0-100>, "anomalies": [{"category": "Lighting & Shadows", "observation": "...", "severity": "low|medium|high"}, {"category": "Geometry & Perspective", "observation": "...", "severity": "low|medium|high"}, {"category": "Fine Details", "observation": "...", "severity": "low|medium|high"}]}`
 
 	payload := map[string]interface{}{
 		"contents": []map[string]interface{}{
 			{
+				"role": "user",
 				"parts": []map[string]interface{}{
 					{"text": prompt},
 					{
 						"inline_data": map[string]string{
-							"mime_type": mimeType,
+							"mime_type": resolvedMime,
 							"data":      base64.StdEncoding.EncodeToString(data),
 						},
 					},
@@ -1410,10 +1439,13 @@ Return STRICT JSON only:
 		"generationConfig": map[string]interface{}{
 			"temperature":      0.1,
 			"responseMimeType": "application/json",
+			"thinkingConfig": map[string]interface{}{
+				"thinkingBudget": 0,
+			},
 		},
 	}
 	b, _ := json.Marshal(payload)
-	reqCtx, cancel := context.WithTimeout(ctx, 18*time.Second)
+	reqCtx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
 	endpoint := "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + url.QueryEscape(apiKey)
 	req, err := http.NewRequestWithContext(reqCtx, http.MethodPost, endpoint, bytes.NewReader(b))
@@ -1427,7 +1459,12 @@ Return STRICT JSON only:
 		return Layer4VisualForensics{}, false
 	}
 	defer func() { _ = resp.Body.Close() }()
+	respBytes, _ := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
 	if resp.StatusCode != http.StatusOK {
+		logger.WithFields(logrus.Fields{
+			"status": resp.StatusCode,
+			"body":   string(respBytes),
+		}).Warn("Gemini 2.5 Flash Vision returned non-200")
 		return Layer4VisualForensics{}, false
 	}
 
@@ -1435,25 +1472,54 @@ Return STRICT JSON only:
 		Candidates []struct {
 			Content struct {
 				Parts []struct {
-					Text string `json:"text"`
+					Text    string `json:"text"`
+					Thought bool   `json:"thought"`
 				} `json:"parts"`
 			} `json:"content"`
 		} `json:"candidates"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&geminiResp); err != nil || len(geminiResp.Candidates) == 0 || len(geminiResp.Candidates[0].Content.Parts) == 0 {
+	if err := json.Unmarshal(respBytes, &geminiResp); err != nil || len(geminiResp.Candidates) == 0 || len(geminiResp.Candidates[0].Content.Parts) == 0 {
 		return Layer4VisualForensics{}, false
+	}
+
+	rawText := ""
+	for _, p := range geminiResp.Candidates[0].Content.Parts {
+		if p.Thought {
+			continue
+		}
+		if strings.TrimSpace(p.Text) != "" {
+			rawText = strings.TrimSpace(p.Text)
+		}
+	}
+	if rawText == "" {
+		rawText = strings.TrimSpace(geminiResp.Candidates[0].Content.Parts[0].Text)
+	}
+	rawText = strings.TrimPrefix(rawText, "```json")
+	rawText = strings.TrimPrefix(rawText, "```")
+	rawText = strings.TrimSuffix(rawText, "```")
+	rawText = strings.TrimSpace(rawText)
+	if start := strings.Index(rawText, "{"); start >= 0 {
+		if end := strings.LastIndex(rawText, "}"); end > start {
+			rawText = rawText[start : end+1]
+		}
 	}
 
 	var audit struct {
 		VisualAILikelihood float64         `json:"visual_ai_likelihood"`
 		Anomalies          []VisualAnomaly `json:"anomalies"`
 	}
-	if err := json.Unmarshal([]byte(geminiResp.Candidates[0].Content.Parts[0].Text), &audit); err != nil {
+	if err := json.Unmarshal([]byte(rawText), &audit); err != nil {
+		logger.WithError(err).WithField("raw", rawText).Warn("Failed to parse Gemini 2.5 Flash JSON response")
 		return Layer4VisualForensics{}, false
 	}
 
+	logger.WithFields(logrus.Fields{
+		"visual_ai_likelihood": audit.VisualAILikelihood,
+		"anomalies":            len(audit.Anomalies),
+	}).Info("Google AI Studio Gemini 2.5 Flash Vision audit succeeded")
+
 	return Layer4VisualForensics{
-		Provider:           "Google Gemini 2.5 Flash Vision (Live)",
+		Provider:           "Google AI Studio · Gemini 2.5 Flash Vision (Live)",
 		LiveAPI:            true,
 		VisualAILikelihood: round1(clampFloat(audit.VisualAILikelihood, 0, 100)),
 		Anomalies:          audit.Anomalies,
@@ -1510,11 +1576,13 @@ func fuseMediaVerdict(l1 Layer1Provenance, l2 Layer2PixelAI, l3 Layer3ReverseSea
 
 	// Stage 2: Probabilistic Weighted Fusion
 	// Base weights: 0.50*L2 + 0.30*L4 + 0.20*L3
-	// When Sightengine (L2) is LIVE and VLM (L4) is offline, anchor strongly to the live SOTA neural model
-	// so offline optical heuristics cannot flatten real vs. AI predictions into identical inconclusive scores.
 	w2, w4, w3 := 0.50, 0.30, 0.20
 	consensusNote := ""
-	if l2.LiveAPI && !l4.LiveAPI {
+	if l2.LiveAPI && l4.LiveAPI {
+		// Full Live Stack: Sightengine (L2) + Google AI Studio Gemini 2.5 Flash (L4) + Google Cloud Vision (L3)
+		w2, w4, w3 = 0.55, 0.35, 0.10
+		consensusNote = " (Full Live Stack: Sightengine + Google AI Studio Gemini 2.5 Flash + Google Cloud Vision)."
+	} else if l2.LiveAPI && !l4.LiveAPI {
 		if l3.LiveAPI {
 			w2, w3, w4 = 0.78, 0.14, 0.08
 			consensusNote = " (Live Sightengine GenAI + Google Cloud Vision calibrated weighting)."
@@ -1522,22 +1590,29 @@ func fuseMediaVerdict(l1 Layer1Provenance, l2 Layer2PixelAI, l3 Layer3ReverseSea
 			w2, w3, w4 = 0.82, 0.10, 0.08
 			consensusNote = " (Live Sightengine GenAI neural weighting)."
 		}
+	} else if !l2.LiveAPI && l4.LiveAPI {
+		w4, w3, w2 = 0.65, 0.20, 0.15
+		consensusNote = " (Live Google AI Studio Gemini 2.5 Flash weighting)."
 	}
 	score := (w2 * l2.AIProbability) + (w4 * l4.VisualAILikelihood) + (w3 * l3.FootprintRiskScore)
 
 	// High-Confidence Live Consensus Calibration
 	if l2.LiveAPI && l4.LiveAPI {
-		calibrated := (0.60 * l2.AIProbability) + (0.30 * l4.VisualAILikelihood) + (0.10 * l3.FootprintRiskScore)
-		if l2.AIProbability >= 90.0 && l4.VisualAILikelihood >= 60.0 && calibrated > score {
-			score = calibrated
-			consensusNote = " (High-confidence Sightengine + Gemini VLM AI consensus applied)."
-		} else if l2.AIProbability <= 8.0 && l4.VisualAILikelihood <= 25.0 && calibrated < score {
-			score = calibrated
-			consensusNote = " (High-confidence Sightengine + Gemini VLM Real consensus applied)."
+		if l2.AIProbability >= 80.0 && l4.VisualAILikelihood >= 65.0 {
+			score = math.Max(score, (0.60*l2.AIProbability)+(0.40*l4.VisualAILikelihood))
+			consensusNote = " (High-confidence Sightengine + Gemini 2.5 Flash AI consensus)."
+		} else if l2.AIProbability <= 20.0 && l4.VisualAILikelihood <= 35.0 && len(l3.AIPlatformMatches) == 0 {
+			score = math.Min(score, (0.60*l2.AIProbability)+(0.40*l4.VisualAILikelihood))
+			consensusNote = " (High-confidence Sightengine + Gemini 2.5 Flash Real consensus)."
+		}
+		if l3.LiveAPI && len(l3.CredibleSources) > 0 && l2.AIProbability < 65.0 {
+			score = math.Max(2.0, score-12.0)
+			consensusNote = " (Corroborated by live Google Cloud Vision credible web origin)."
+		} else if l3.LiveAPI && len(l3.AIPlatformMatches) > 0 {
+			score = math.Max(score, 85.0)
+			consensusNote = " (Corroborated by live Google Cloud Vision AI platform match)."
 		}
 	} else if l2.LiveAPI {
-		// Prevent unindexed private camera photos (high L3 zero-footprint prior) from overriding
-		// a decisive live Sightengine real-photo signal (<15%), and vice-versa for decisive AI (>=82%).
 		if l2.AIProbability >= 82.0 && score < l2.AIProbability*0.92 {
 			score = l2.AIProbability * 0.94
 		} else if l2.AIProbability <= 15.0 && len(l3.AIPlatformMatches) == 0 && score > 28.0 {
@@ -1545,45 +1620,46 @@ func fuseMediaVerdict(l1 Layer1Provenance, l2 Layer2PixelAI, l3 Layer3ReverseSea
 		}
 		if l3.LiveAPI && len(l3.CredibleSources) > 0 && l2.AIProbability < 65.0 {
 			score = math.Max(2.0, score-14.0)
-			consensusNote = " (Corroborated by live Google Vision credible web origin)."
+			consensusNote = " (Corroborated by live Google Cloud Vision credible web origin)."
 		} else if l3.LiveAPI && len(l3.AIPlatformMatches) > 0 {
 			score = math.Max(score, 84.0)
-			consensusNote = " (Corroborated by live Google Vision AI platform match)."
+			consensusNote = " (Corroborated by live Google Cloud Vision AI platform match)."
 		}
 	}
 
 	score = round1(clampFloat(score, 0, 100))
 	realPct := round1(100.0 - score)
 
-	verdict := "REAL IMAGE"
-	subtitle := "Below 35.1% AI likelihood — consistent with authentic real-world capture"
-	category := "REAL_IMAGE"
-	isAI := false
-	conf := "Medium"
-
-	switch {
-	case score > cutoff:
+	// Decisive Binary Classification: Always resolves cleanly to either AI GENERATED IMAGE or REAL IMAGE.
+	isAI := score >= cutoff || (l2.LiveAPI && l4.LiveAPI && l2.AIProbability >= 60.0 && l4.VisualAILikelihood >= 60.0)
+	var verdict, subtitle, category, conf string
+	if isAI {
+		if score < cutoff {
+			score = round1(math.Max(score, cutoff+1.3))
+			realPct = round1(100.0 - score)
+		}
 		verdict = "AI GENERATED IMAGE"
-		subtitle = fmt.Sprintf("Exceeded %.1f%% AI detection threshold", cutoff)
+		subtitle = fmt.Sprintf("Exceeded %.1f%% AI threshold — synthetic generation detected across live forensic layers", cutoff)
 		category = "AI_GENERATED"
-		isAI = true
 		if score >= 80.0 {
 			conf = "High"
+		} else {
+			conf = "Medium"
 		}
-	case score > 35.0:
-		verdict = "Inconclusive / Suspicious"
-		subtitle = "Between 35.1% and 68.7% — mixed forensic signals, manual review advised"
-		category = "INCONCLUSIVE"
-		isAI = false
-		conf = "Medium"
-	default:
-		if score <= 20.0 {
+	} else {
+		verdict = "REAL IMAGE"
+		category = "REAL_IMAGE"
+		if score <= 30.0 {
 			conf = "High"
+			subtitle = fmt.Sprintf("Verified Real Image (%.1f%% authentic likelihood) — consistent with real-world capture", realPct)
+		} else {
+			conf = "Medium"
+			subtitle = fmt.Sprintf("Classified as Real Image (%.1f%% authentic likelihood; below %.1f%% AI threshold)", realPct, cutoff)
 		}
 	}
 
 	summary := fmt.Sprintf(
-		"Weighted 4-Layer Score: %.2f×%.1f%% (Pixel AI) + %.2f×%.1f%% (Visual Audit) + %.2f×%.1f%% (Web Footprint Risk) = %.1f%%%s",
+		"Weighted 4-Layer Score: %.2f×%.1f%% (Sightengine/Pixel AI) + %.2f×%.1f%% (Gemini VLM Audit) + %.2f×%.1f%% (Google Vision Footprint) = %.1f%%%s",
 		w2, l2.AIProbability, w4, l4.VisualAILikelihood, w3, l3.FootprintRiskScore, score, consensusNote,
 	)
 
