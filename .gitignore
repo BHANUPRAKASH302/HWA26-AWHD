@@ -1,0 +1,14 @@
+# Operating system files
+.DS_Store
+
+# Dependencies
+node_modules/
+
+# Build and temporary output
+*.log
+*.tmp
+temp_bench.*
+
+# Go test and coverage output
+coverage.out
+*.test

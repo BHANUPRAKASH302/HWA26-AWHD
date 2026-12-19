@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RivicQ — Community (Open Source) &amp; Enterprise docs</title>
+  <meta name="description" content="RivicQ documentation hub: Apache-2.0 Community edition, commercial Enterprise, CBOM/CSPM, legal notices, and a clear sky-blue and white theme. Not an IBM product." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue-60:   #0284c7;
+      --blue-70:   #0369a1;
+      --blue-80:   #075985;
+      --sky-50:    #f0f9ff;
+      --gray-100:  #0f172a;
+      --gray-90:   #334155;
+      --gray-10:   #f8fafc;
+      --green-50:  #059669;
+      --red-60:    #dc2626;
+      --yellow-30: #d97706;
+      --card-bg:   #ffffff;
+      --card-border: rgba(14,165,233,0.18);
+    }
+
+    body {
+      font-family: 'Outfit', 'Helvetica Neue', Arial, sans-serif;
+      background: #ffffff;
+      color: #0f172a;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid rgba(14,165,233,0.16);
+      position: sticky; top: 0; z-index: 100;
+      padding: 0.9rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .logo { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.15rem; color: #082f49; }
+    .logo-badge {
+      background: var(--blue-60);
+      color: #fff; font-size: 0.7rem; font-weight: 600;
+      padding: 0.15rem 0.5rem; border-radius: 2px; letter-spacing: 0.04em;
+    }
+    .header-links { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .header-links a {
+      color: #475569; text-decoration: none; font-size: 0.875rem; font-weight: 500;
+    }
+    .header-links a:hover { color: var(--blue-60); }
+
+    .hero { text-align: center; padding: 5rem 2rem 4rem; background: #f7fbff; }
+    .hero-eyebrow {
+      display: inline-block;
+      background: rgba(14,165,233,0.08);
+      border: 1px solid rgba(14,165,233,0.28);
+      color: var(--blue-70);
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; padding: 0.3rem 1rem; border-radius: 2px;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700; line-height: 1.15;
+      margin-bottom: 1.25rem;
+      color: #0f172a;
+    }
+    .hero p {
+      max-width: 680px; margin: 0 auto 2.5rem;
+      font-size: 1.05rem; color: #475569; line-height: 1.7;
+    }
+    .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.75rem 1.75rem; border-radius: 2px;
+      font-weight: 600; font-size: 0.95rem; text-decoration: none;
+      border: none;
+    }
+    .btn-primary { background: var(--blue-60); color: #fff; }
+    .btn-primary:hover { background: var(--blue-70); }
+    .btn-outline {
+      background: #ffffff;
+      border: 1px solid rgba(14,165,233,0.35);
+      color: var(--blue-70);
+    }
+    .btn-secondary {
+      background: #f0f9ff;
+      border: 1px solid rgba(14,165,233,0.18);
+      color: #0f172a;
+    }
+
+    .stats {
+      display: flex; justify-content: center; flex-wrap: wrap;
+      gap: 2.5rem; padding: 2rem 2rem 4rem;
+      background: #ffffff;
+    }
+    .stat { text-align: center; }
+    .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--blue-60); font-family: 'JetBrains Mono', monospace; }
+    .stat-label { font-size: 0.8rem; color: #64748b; margin-top: 0.2rem; letter-spacing: 0.04em; text-transform: uppercase; }
+
+    section { max-width: 1200px; margin: 0 auto; padding: 0 2rem 5rem; }
+    .section-title { font-size: 1.6rem; font-weight: 700; text-align: center; margin-bottom: 0.75rem; color: #0f172a; }
+    .section-sub { text-align: center; color: #64748b; margin-bottom: 3rem; font-size: 0.95rem; }
+
+    .preview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    .preview-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 4px; overflow: hidden;
+    }
+    .preview-thumb {
+      height: 140px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.4rem; font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      color: #ffffff;
+    }
+    .thumb-enterprise { background: #0369a1; }
+    .thumb-oss        { background: #059669; }
+    .thumb-legal      { background: #64748b; }
+    .preview-body { padding: 1.25rem 1.5rem 1.5rem; }
+    .preview-edition {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; margin-bottom: 0.4rem;
+    }
+    .edition-enterprise { color: var(--blue-60); }
+    .edition-oss        { color: var(--green-50); }
+    .edition-legal      { color: var(--yellow-30); }
+    .preview-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .preview-desc  { font-size: 0.875rem; color: #475569; line-height: 1.6; margin-bottom: 1.25rem; }
+    .preview-link {
+      color: var(--blue-60); font-weight: 600; font-size: 0.875rem;
+      text-decoration: none;
+    }
+
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; }
+    .feature-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 4px; padding: 1.25rem 1.5rem;
+    }
+    .feature-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.4rem; }
+    .feature-desc  { font-size: 0.825rem; color: #475569; line-height: 1.5; }
+
+    .cloud-row {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-top: 2rem;
+    }
+    .cloud-badge {
+      display: flex; align-items: center; gap: 0.5rem;
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 2px; padding: 0.6rem 1.2rem;
+      font-size: 0.85rem; font-weight: 500;
+      color: #0f172a; text-decoration: none;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green-50); }
+
+    footer {
+      text-align: center; padding: 2.5rem 2rem;
+      border-top: 1px solid rgba(14,165,233,0.16);
+      color: #64748b; font-size: 0.825rem;
+    }
+    footer a { color: var(--blue-60); text-decoration: none; }
+    footer a:hover { color: var(--blue-70); }
+
+    @media (max-width: 600px) {
+      .header-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span>RivicQ</span>
+    <span class="logo-badge">EaaS</span>
+  </div>
+  <nav class="header-links">
+    <a href="/RivicQ_CSPM_EaaS/demo">Demo</a>
+    <a href="/RivicQ_CSPM_EaaS/docs/LEGAL.md">Legal</a>
+    <a href="https://github.com/RivicQ/RivicQ_CSPM_EaaS">GitHub</a>
+    <a href="https://rivicq.com">rivicq.com</a>
+    <a href="/RivicQ_CSPM_EaaS/login">Sign in</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <span class="hero-eyebrow">Apache-2.0 Community · Commercial Enterprise</span>
+  <h1>Cryptographic security posture,<br/>open source and enterprise</h1>
+  <p>
+    CSPM, CryptoBOM, SBOM, and DevSecOps on one engine. Community is Apache License 2.0.
+    Enterprise is a commercial license (SSO, RBAC, cloud connectors, support).
+    The UI uses a clear sky-blue and white theme. IBM, IBM Plex, and Carbon are trademarks of IBM. RivicQ is not an IBM product. Control mappings are not certifications.
+  </p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="/RivicQ_CSPM_EaaS/demo">Interactive demo</a>
+    <a class="btn btn-outline" href="/RivicQ_CSPM_EaaS/login">Sign in</a>
+    <a class="btn btn-secondary" href="/RivicQ_CSPM_EaaS/api/">API docs</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-value">OSS + Ent</div><div class="stat-label">Same security engine</div></div>
+  <div class="stat"><div class="stat-value">CBOM</div><div class="stat-label">CycloneDX crypto inventory</div></div>
+  <div class="stat"><div class="stat-value">CLI</div><div class="stat-label">rivicq scan .</div></div>
+  <div class="stat"><div class="stat-value">Demo</div><div class="stat-label">Labeled sample data</div></div>
+  <div class="stat"><div class="stat-value">Mappings</div><div class="stat-label">Not certifications</div></div>
+</div>
+
+<section>
+  <h2 class="section-title">Launch paths</h2>
+  <p class="section-sub">Pages is a static demo. Production scans need a running API or the CLI.</p>
+  <div class="preview-grid">
+    <div class="preview-card">
+      <div class="preview-thumb thumb-oss">OSS</div>
+      <div class="preview-body">
+        <div class="preview-edition edition-oss">Community · Apache-2.0</div>
+        <div class="preview-title">Open source edition</div>
+        <div class="preview-desc">
+          CLI, GitHub Action, CBOM scan, dashboard, and inventory. Use, modify, and distribute under Apache-2.0 with NOTICE preserved.
+        </div>
+        <a class="preview-link" href="/RivicQ_CSPM_EaaS/scanner">Open scanner →</a>
+      </div>
+    </div>
+    <div class="preview-card">
+      <div class="preview-thumb thumb-enterprise">ENT</div>
+      <div class="preview-body">
+        <div class="preview-edition edition-enterprise">Enterprise · commercial</div>
+        <div class="preview-title">Enterprise edition</div>
+        <div class="preview-desc">
+          Licensed SSO, RBAC, multi-cloud connectors, audit viewer, and compliance mappings. Not granted by cloning GitHub.
+        </div>
+        <a class="preview-link" href="/RivicQ_CSPM_EaaS/enterprise/compliance">Open enterprise route →</a>
+      </div>
+    </div>
+    <div class="preview-card">
+      <div class="preview-thumb thumb-legal">LAW</div>
+      <div class="preview-body">
+        <div class="preview-edition edition-legal">Legal pack</div>
+        <div class="preview-title">License, privacy, trademarks</div>
+        <div class="preview-desc">
+          Dual licensing, warranty disclaimer, privacy for Pages vs self-host, and IBM / IBM Plex / Carbon trademark notice.
+        </div>
+        <a class="preview-link" href="/RivicQ_CSPM_EaaS/docs/LEGAL.md">Open LEGAL.md →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2 class="section-title">What is actually live</h2>
+  <p class="section-sub">Honest capabilities. Cloud connectors and quantum APIs need customer credentials.</p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-title">CBOM generation</div>
+      <div class="feature-desc">Cryptographic Bill of Materials and CycloneDX 1.6 export from the shared engine (CLI, API, dashboard).</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-title">GitHub content scan</div>
+      <div class="feature-desc">SAST/secrets/SCA-style regex overlay and CBOM when an API is reachable. Pages fails honestly without an API.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-title">Policy gate</div>
+      <div class="feature-desc">CLI and GitHub Action can fail CI on BLOCK findings. RSA-2048 is classified, not auto-vulnerable.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-title">PQC mapping</div>
+      <div class="feature-desc">Migration planning toward ML-KEM / ML-DSA. Optional IBM Quantum hooks when you supply an API key — never a hard dependency.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-title">Cloud &amp; HSM connectors</div>
+      <div class="feature-desc">Enterprise inventory for AWS, Azure, GCP, and IBM Cloud when credentials are configured. Empty when disconnected.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-title">Compliance mappings</div>
+      <div class="feature-desc">Operator mappings (ISO, NIS2, DORA, BSI, NIST, and others). Not an audit opinion or a certification of RivicQ GmbH.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-title">SSO &amp; RBAC</div>
+      <div class="feature-desc">Enterprise JWT roles (Viewer, Analyst, Operator, Admin). SAML ACS completion is an operations task with your IdP.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-title">Known limitations</div>
+      <div class="feature-desc">Pages has no production API. eBPF/Cilium is an optional integration, not a shipped kernel program.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2 class="section-title">Documents on this site</h2>
+  <p class="section-sub">Copied onto GitHub Pages with each deploy from main</p>
+  <div class="cloud-row">
+    <a class="cloud-badge" href="/RivicQ_CSPM_EaaS/docs/LEGAL.md"><span class="dot"></span> LEGAL.md</a>
+    <a class="cloud-badge" href="/RivicQ_CSPM_EaaS/docs/PRIVACY.md"><span class="dot"></span> PRIVACY.md</a>
+    <a class="cloud-badge" href="/RivicQ_CSPM_EaaS/docs/TRADEMARKS.md"><span class="dot"></span> TRADEMARKS.md</a>
+    <a class="cloud-badge" href="/RivicQ_CSPM_EaaS/docs/KNOWN_LIMITATIONS.md"><span class="dot"></span> Limitations</a>
+    <a class="cloud-badge" href="/RivicQ_CSPM_EaaS/docs/DATASETS.md"><span class="dot"></span> Datasets</a>
+    <a class="cloud-badge" href="/RivicQ_CSPM_EaaS/docs/SECURITY.md"><span class="dot"></span> Security</a>
+    <a class="cloud-badge" href="/RivicQ_CSPM_EaaS/login"><span class="dot"></span> /login</a>
+    <a class="cloud-badge" href="/RivicQ_CSPM_EaaS/demo"><span class="dot"></span> /demo</a>
+  </div>
+</section>
+
+<footer>
+  <p>
+    <strong>RivicQ</strong> · © 2026 RivicQ GmbH, Berlin ·
+    <a href="https://github.com/RivicQ/RivicQ_CSPM_EaaS/blob/main/LICENSE">Apache-2.0 Community</a> ·
+    Enterprise commercial ·
+    <a href="https://github.com/RivicQ/RivicQ_CSPM_EaaS">GitHub</a> ·
+    <a href="https://rivicq.com">rivicq.com</a>
+  </p>
+  <p style="margin-top:0.5rem;">
+    IBM, IBM Plex, and Carbon are trademarks of IBM. RivicQ is not an IBM product.
+    Control mappings are not certifications.
+  </p>
+</footer>
+
+</body>
+</html>
