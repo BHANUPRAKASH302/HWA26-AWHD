@@ -1,69 +1,62 @@
-# RivicQ CryptoBOM — Professional Marketing Site
 
-Standalone marketing and product showcase UI for RivicQ CryptoBOM. This site is **completely separate** from the React application in `web/src/` — no application code is modified.
+🌐 Live Environments
 
-## Pages
+Automated deployments are handled via GitHub Actions (.github/workflows/pages.yml) to GitHub Pages:
+• Product Landing Page: https://rivicq.github.io/RivicQ_CSPM_EaaS/marketing/
+• Interactive Demo: https://rivicq.github.io/RivicQ_CSPM_EaaS/marketing/showcase.html
+Note: The core React SaaS platform remains isolated under the /platform/* route.
 
-| Page | Path | Description |
-|------|------|-------------|
-| **Landing** | `index.html` | Product overview with interactive hero network, posture scoring, compliance grid, multi-cloud selector, and PQC migration timeline |
-| **Live Demo** | `showcase.html` | Interactive security posture command center with simulated CBOM scan, findings table, algorithm donut chart, and asset topology map |
+📄 Site Architecture & Pages
 
-## Local Preview
 
-Open any HTML file directly in a browser, or serve the folder:
+Page	File	Overview
+Product Overview
+	index.html	Executive landing page featuring an interactive cryptographic network topology, dynamic posture scoring, compliance matrix, multi-cloud selector, and Post-Quantum Cryptography (PQC) migration roadmap.
+Interactive Demo
+	showcase.html	Simulated security posture command center equipped with a live Cryptographic Bill of Materials (CBOM) scanner, vulnerability findings table, algorithm distribution chart, and multi-cloud asset topology.
 
-```bash
+
+✨ Key Interactive Components
+
+
+Landing Experience (index.html)
+
+• Cryptographic Hero Topology: HTML5 Canvas network graph illustrating asset dependencies with real-time hover physics.
+• Posture Score Gauge: Scroll-triggered SVG progress ring displaying real-time cryptographic readiness.
+• Live Telemetry Counters: Simulated real-time KPI tickers highlighting scan metrics and risk reduction.
+• Multi-Cloud Posture Selector: Interactive cloud provider toggles (AWS, Azure, GCP) that dynamically update security posture statistics.
+• Compliance Matrix: Interactive framework cards highlighting regulatory alignment on hover.
+
+Live Showcase (showcase.html)
+
+• Simulated CBOM Scanner: Interactive scan trigger featuring a real-time progress indicator and live activity log feed.
+• Cryptographic Distribution Chart: Animated donut chart breaking down active encryption algorithms (e.g., RSA, ECC, PQC-ready).
+• Multi-Cloud Asset Topology: Visual zone mapping complete with animated data-flow particles across cloud environments.
+
+🎨 Design System & Brand Tokens
+
+The visual identity mirrors the core SaaS platform (web/src/theme/tokens.ts), utilizing a dark-mode enterprise aesthetic with glassmorphic UI surfaces:
+• Primary Brand (RivicQ Indigo): #4f46e5
+• Quantum Accent (Quantum Purple): #7c3aed
+• Enterprise Highlight (Gold): #f59e0b
+• Typography: Inter (UI & headings) paired with JetBrains Mono (telemetry, metrics, and code blocks)
+
+📁 Directory Structure
+
+Show Code
+Download diagram SVG
+
+🚀 Local Development
+
+Because this module uses native web standards with no build step required, you can open the HTML files directly in any modern browser or serve the directory locally:
+bash
+# Navigate to the marketing directory
 cd marketing
+
+# Start a lightweight local HTTP server
 python3 -m http.server 5500
-# → http://localhost:5500/index.html
-# → http://localhost:5500/showcase.html
-```
-
-Platform links auto-resolve to `http://localhost:3000/platform` when served on port 5500.
-
-## Design System
-
-Brand tokens are aligned with `web/src/theme/tokens.ts`:
-
-- **Primary:** RivicQ Indigo `#4f46e5`
-- **Quantum:** Purple `#7c3aed`
-- **Gold:** Enterprise accent `#f59e0b`
-- **Fonts:** Inter (UI), JetBrains Mono (metrics/code)
-- **Theme:** Dark professional with glass-morphism cards
-
-## Deployment
-
-Published automatically via GitHub Pages CI (`.github/workflows/pages.yml`) to:
-
-- **Landing:** `https://rivicq.github.io/RivicQ_CSPM_EaaS/marketing/`
-- **Live Demo:** `https://rivicq.github.io/RivicQ_CSPM_EaaS/marketing/showcase.html`
-
-The React SaaS application remains at `/platform/*`.
-
-## Structure
-
-```
-marketing/
-├── index.html          # Product landing page
-├── showcase.html       # Interactive demo dashboard
-├── css/
-│   ├── tokens.css      # Design tokens (CSS variables)
-│   ├── main.css        # Landing page styles
-│   └── showcase.css    # Dashboard demo styles
-└── js/
-    ├── main.js         # Navigation, scroll, platform links
-    ├── visuals.js      # Canvas animations, counters, charts
-    └── showcase.js     # Demo dashboard interactions
-```
-
-## Interactive Features
-
-- **Hero network graph** — Canvas-based crypto asset topology with hover physics
-- **Animated posture score ring** — SVG progress ring with scroll-triggered animation
-- **Live metric counters** — Simulated real-time KPI updates
-- **Multi-cloud selector** — Click providers to update posture stats
-- **Compliance cards** — Hover-activated framework highlights
-- **Demo CBOM scan** — Simulated scan with progress bar and activity feed
-- **Algorithm donut chart** — Animated distribution visualization
-- **Asset topology map** — Multi-cloud zone visualization with data flow particles
+Use code with caution.
+Once running, access the pages at:
+• Landing Page: http://localhost:5500/index.html
+• Interactive Demo: http://localhost:5500/showcase.html
+Local Environment Routing: When served on port 5500, all platform CTA links automatically resolve to http://localhost:3000/platform for seamless local full-stack testing.
